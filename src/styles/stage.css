@@ -1,0 +1,80 @@
+/* ---------- ステージ（方眼） ---------- */
+#stage {
+  position: fixed; inset: 0;
+  cursor: grab; touch-action: none;
+  background-color: var(--bg);
+  /* 太い線（5cm／1in）と細い線（1cm／1/4in）。間隔と位置は JS が設定 */
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  transform: translateX(var(--canvas-shift));
+  transition: transform 0.38s var(--ease);
+}
+#stage, #stage * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+#stage.dragging, #stage.dragging * { cursor: grabbing !important; }
+
+/* ---------- 端末の形 ---------- */
+.shape { position: absolute; will-change: left, top; }
+.body {
+  position: absolute; inset: 0;
+  background: var(--body);
+  box-shadow: 0 0 0 1px var(--edge), 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+.body.paper { background: var(--bg); box-shadow: 0 0 0 1.5px var(--ink); }
+.screen { position: absolute; background: var(--screen); overflow: hidden; }
+/* 重なっているものは枠だけ。difference で、塗りの上でも方眼の上でも見える */
+.outline { position: absolute; inset: 0; border: 2px solid #fff; mix-blend-mode: difference; }
+.outline.dashed { border-style: dashed; }
+.outline.dotted { border-style: dotted; border-width: 3px; }
+
+/* ---------- 寸法線（上が幅、右が高さ） ---------- */
+.dim { position: absolute; font-size: 13px; white-space: nowrap; color: var(--ink); pointer-events: none; }
+.dim span { background: var(--bg); padding: 0 6px; }
+.dim.h { left: 0; right: 0; top: -30px; height: 20px; border-bottom: 1px solid; text-align: center; }
+.dim.v {
+  top: 0; bottom: 0; right: -34px; width: 20px; padding-left: 3px;
+  border-left: 1px solid; writing-mode: vertical-rl;
+  display: flex; align-items: center; justify-content: center;
+}
+.dim.h::before, .dim.h::after { content: ""; position: absolute; bottom: -5px; width: 1px; height: 10px; background: currentColor; }
+.dim.h::before { left: 0; }
+.dim.h::after { right: 0; }
+.dim.v::before, .dim.v::after { content: ""; position: absolute; left: -5px; height: 1px; width: 10px; background: currentColor; }
+.dim.v::before { top: 0; }
+.dim.v::after { bottom: 0; }
+
+/* ---------- 中央の名前と大きさ（形より上のレイヤー） ---------- */
+.label {
+  position: absolute; z-index: 1;
+  transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 2px;
+  color: #fff; text-align: center; white-space: nowrap; pointer-events: none;
+}
+.label-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.label b { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.label-sub { font-size: 13px; font-weight: 400; color: #c8c8c8; }
+/* 4行目：基準との差 */
+.label-diff { font-size: 12px; font-weight: 400; color: #8f8f8f; }
+
+/* ---------- 吸着ガイド ---------- */
+.guide { position: absolute; z-index: 3; background: var(--ink); pointer-events: none; }
+.guide.v { top: -2000px; bottom: -2000px; width: 1px; }
+.guide.h { left: -4000px; right: -4000px; height: 1px; }
+
+/* ---------- スケール調整用のカード枠と定規 ---------- */
+#calibration-card { position: absolute; z-index: 2; cursor: move; touch-action: none; }
+.card-frame { position: relative; border: 1.5px dashed var(--ink); background: var(--bg); }
+.card-frame p { position: absolute; left: 10px; bottom: 8px; margin: 0; font-size: 12px; color: var(--mute); }
+.card-handle {
+  position: absolute; top: 50%; right: -22px;
+  width: 44px; height: 64px; transform: translateY(-50%);
+  display: grid; place-items: center;
+  cursor: ew-resize; touch-action: none;
+}
+.card-handle i { width: 6px; height: 44px; border-radius: 3px; background: var(--ink); }
+.card-handle::after { content: "↔"; position: absolute; top: calc(100% + 2px); font-size: 14px; }
+#calibration-card svg { display: block; margin-top: 14px; overflow: visible; color: var(--ink); }
+#calibration-card svg text { font: 11px Inter; fill: currentColor; }
+.ruler-bg { fill: var(--bg); stroke: var(--line); }

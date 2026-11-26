@@ -1,0 +1,69 @@
+/* ---------- 左から出る「比べるもの」シート ---------- */
+#sheet {
+  top: 0; left: 0; bottom: 0; z-index: 12;
+  width: min(440px, 100vw);
+  display: flex; flex-direction: column;
+  background: var(--bg); border-right: 1px solid var(--line);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.1);
+  transform: translateX(-102%);
+  transition: transform 0.38s var(--ease);
+}
+#sheet.open { transform: none; }
+#sheet h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 600; }
+.sheet-head { display: grid; gap: 10px; padding: 14px 14px 8px 18px; border-bottom: 1px solid var(--line); }
+.sheet-list { overflow: auto; padding: 4px 18px 28px; }
+
+/* 選んだ数のゲージ */
+.meter { display: flex; align-items: center; gap: 4px; }
+.meter i { width: 26px; height: 6px; border-radius: 3px; background: var(--soft); }
+.meter i.on { background: var(--ink); }
+.meter span { margin-left: 6px; font-size: 13px; }
+
+/* 絞り込みと、よく使う比のボタン（折り返して横スクロールを出さない） */
+.filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.filters button { flex: none; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: none; cursor: pointer; font-size: 13px; }
+.filters button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---------- カード ---------- */
+.group-label { margin: 16px 0 8px; font-size: 13px; color: var(--mute); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.custom-grid { margin-bottom: 10px; }
+.card-wrap { position: relative; }
+.card {
+  width: 100%; height: 100%; padding: 10px;
+  display: grid; gap: 2px; align-content: start;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); text-align: left; cursor: pointer;
+}
+.card:hover { border-color: var(--mute); background: var(--soft); }
+.card[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.card[aria-pressed=true] span { color: inherit; opacity: 0.72; }
+.card:disabled { opacity: 0.4; cursor: not-allowed; background: var(--bg); }
+.card svg { width: 100%; height: 92px; margin-bottom: 6px; }
+.card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1.45; color: var(--mute); }
+.sil-screen { fill: var(--screen); }
+.card[aria-pressed=true] .sil-screen { fill: #3a3a3a; }
+.badge { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; pointer-events: none; }
+.badge.on { background: var(--bg); color: var(--ink); }
+.badge.off { border: 1.5px dashed var(--mute); color: var(--mute); font-size: 16px; font-weight: 400; }
+.delete { position: absolute; top: 6px; left: 6px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--soft); cursor: pointer; font-size: 13px; }
+
+/* ---------- カスタムの入力欄 ---------- */
+.custom-form { display: grid; gap: 10px; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.custom-form .row > div { flex: 1; }
+.custom-form .row > .unit { flex: 0 0 84px; }
+.custom-form label { display: block; margin-bottom: 2px; font-size: 12px; color: var(--mute); }
+.custom-more summary { min-height: 28px; cursor: pointer; font-size: 13px; color: var(--mute); }
+.custom-more[open] summary { margin-bottom: 4px; }
+.custom-hint { margin: 6px 0 0; font-size: 11px; color: var(--mute); }
+.segmented { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--soft); }
+.segmented button { flex: 1; min-height: 36px; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.segmented button[aria-pressed=true] { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* ---------- シートを開いたとき：左の UI はシートの幅だけ右へ ---------- */
+#title-bar, #rail, #calibration, #source-note { transition: transform 0.38s var(--ease); }
+body.sheet-open #title-bar, body.sheet-open #calibration, body.sheet-open #source-note { transform: translateX(var(--sheet-width)); }
+body.sheet-open #rail { transform: translate(var(--sheet-width), -50%); }
+/* 下のバーは、シートを除いた残りの幅の中央へ */
+body.sheet-open #bar { left: calc(50% + var(--sheet-width) / 2); max-width: calc(100vw - var(--sheet-width) - 24px); }

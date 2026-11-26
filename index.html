@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>実寸ビューア</title>
+  <meta name="description" content="iPad・iPhone などの大きさを、モニター上に実寸で表示して比べる">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- ステージ：方眼の上に実寸の形を描く -->
+  <div id="stage" role="region" aria-label="実寸表示エリア。ドラッグで移動、空白のダブルクリックで中央へ">
+    <div id="shapes"></div>
+    <div id="labels"></div>
+    <div id="calibration-card" hidden></div>
+    <div id="guides"></div>
+  </div>
+
+  <!-- 左上：タイトルとスケール -->
+  <header id="title-bar" class="ui glass">
+    <h1>実寸ビューア</h1>
+    <button class="scale-chip n" id="scale-chip" aria-expanded="false" title="スケール調整">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>
+      <span id="scale-chip-label">未調整</span>
+    </button>
+    <span class="units" id="unit-switch" role="group" aria-label="単位"></span>
+    <button class="info-btn" id="source-button" aria-expanded="false" aria-controls="source-note" title="寸法の出典">ⓘ</button>
+  </header>
+  <div id="source-note" class="ui glass" hidden></div>
+
+  <!-- スケール調整 -->
+  <section id="calibration" class="ui glass" hidden aria-label="スケール調整">
+    <div class="row spread"><h2>スケール調整</h2><button class="close-btn" id="calibration-close" aria-label="閉じる">✕</button></div>
+    <div class="steps">
+      <svg viewBox="0 0 96 64" aria-hidden="true"><rect x="4" y="8" width="70" height="44" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="10" y="14" width="70" height="44" rx="5" fill="currentColor" opacity=".18"/><rect x="72" y="22" width="5" height="16" rx="2.5" fill="currentColor"/><path d="M82 30h10M88 26l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <ol><li>カードを点線の枠に当てる</li><li>つまみで幅をそろえる</li></ol>
+    </div>
+    <div class="row">
+      <button class="square-btn" id="scale-down" aria-label="小さく">−</button>
+      <input type="range" id="scale-slider" min="1.5" max="12" step="0.002" aria-label="スケール">
+      <button class="square-btn" id="scale-up" aria-label="大きく">＋</button>
+    </div>
+    <div class="n" id="scale-value"></div>
+    <details class="alternative">
+      <summary>カードがないとき</summary>
+      <div class="row"><input type="number" id="monitor-inch" min="5" max="100" step="0.1" placeholder="モニターの対角（例 27）" aria-label="モニターの対角インチ"><button class="primary" id="monitor-calc">計算</button></div>
+      <p class="sub">枠の下の定規に、実物の定規を当てて合わせることもできます。</p>
+    </details>
+    <button class="primary" id="calibration-done">完了</button>
+  </section>
+
+  <!-- 左のレール：見せ方 -->
+  <nav id="rail" class="ui glass" aria-label="見せ方">
+    <div class="rail-group" role="group" aria-label="比べる部分">
+      <button class="rail-btn" id="part-body" title="本体の外形で比べる"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3" fill="currentColor" fill-opacity=".25"/><rect x="7.5" y="5" width="9" height="14" rx="1"/></svg>本体</button>
+      <button class="rail-btn" id="part-screen" title="画面の大きさで比べる"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3" stroke-dasharray="2 2" stroke-opacity=".5"/><rect x="7.5" y="5" width="9" height="14" rx="1" fill="currentColor" fill-opacity=".35"/></svg>画面</button>
+    </div>
+    <div class="rail-sep"></div>
+    <button class="rail-btn" id="arrange-stack" title="左下をそろえて重ね直す"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><rect x="3" y="11" width="9" height="10" rx="1.5" stroke-dasharray="2.5 2"/><path d="M2 22h4M2 22v-4" stroke-width="2"/></svg>重ねる</button>
+    <button class="rail-btn" id="arrange-row" title="横一列に並べ直す"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="9" height="15" rx="2"/><rect x="14" y="10" width="8" height="10" rx="1.5"/><path d="M1 22h22" stroke-dasharray="2 2"/></svg>並べる</button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn" id="center" title="全体を中央に（C・空白をダブルクリック）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>中央</button>
+    <!-- 隠すと、このボタンだけがその場に残り「表示」になる -->
+    <button class="rail-btn" id="hide-ui" title="UIを隠す（H）" aria-pressed="false">
+      <svg class="if-shown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-2.6 3.3M6.3 7.6C4.2 9.2 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1"/></svg>
+      <svg class="if-hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <span class="if-shown">隠す</span><span class="if-hidden">表示</span>
+    </button>
+    <button class="rail-btn" id="fullscreen" title="全画面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全画面</button>
+  </nav>
+
+  <!-- 右上：操作のヒント（2台以上のときだけ） -->
+  <div id="hint" class="ui glass" hidden>
+    <span class="hint-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2 7-6 7-3 0-4.5-1.5-6-4l-1.5-2.6a1.4 1.4 0 0 1 2.3-1.6L8 13"/></svg><b>ドラッグ</b>1台を動かす</span>
+    <span class="hint-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6v4" stroke-width="2.4"/></svg><b>ホイール・中ボタン</b>全体を動かす</span>
+    <span class="hint-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/></svg><b>ダブルクリック</b>縦横</span>
+    <button class="close-btn small" id="hint-close" aria-label="閉じる">✕</button>
+  </div>
+
+  <!-- 下：比べるもの -->
+  <nav id="bar" class="ui glass" aria-label="比べるもの">
+    <div id="chips"></div>
+    <button class="add" id="add" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="add-label">追加</span></button>
+  </nav>
+
+  <!-- 左から出るシート -->
+  <aside id="sheet" class="ui" aria-label="比べるものを選ぶ">
+    <div class="sheet-head">
+      <div class="row"><h2>比べるもの</h2><button class="close-btn" id="sheet-close" aria-label="閉じる">✕</button></div>
+      <div class="meter" id="sheet-meter" aria-live="polite"></div>
+      <div class="filters" role="group" aria-label="絞り込み" id="sheet-filters"></div>
+    </div>
+    <div class="sheet-list" id="sheet-list"></div>
+  </aside>
+
+  <!-- 何も選んでいないとき -->
+  <button id="empty" class="ui" hidden>
+    <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="46" height="62" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="66" y="34" width="22" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M100 18v16M92 26h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <b>比べるものを選ぶ</b><span>iPad・iPhone・身近なもの・カスタム</span>
+  </button>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

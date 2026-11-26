@@ -1,0 +1,86 @@
+/*
+  VOICE: 製図のように静かで正確。主役は実寸の形と寸法の数字
+  IDEA: 方眼の製図用紙。候補を重ね、線種で見分ける
+  COLOUR and TYPE: ダーク固定。墨・白・グレーだけ。Inter の数字 + Noto Sans JP
+  LAYOUT: 左に「見せ方」レール、下に「比べるもの」バー、右に比較表、選ぶシートは左から
+*/
+
+:root {
+  color-scheme: dark;
+  --bg: #161616;
+  --ink: #f1f1f1;
+  --mute: #9c9c9c;
+  --line: rgba(255, 255, 255, 0.14);
+  --soft: #252525;
+  --grid-minor: rgba(255, 255, 255, 0.05);
+  --grid-major: rgba(255, 255, 255, 0.13);
+  --glass: rgba(30, 30, 30, 0.9);
+  --body: #050505;
+  --edge: #5c5c5c;
+  --screen: #262626;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* シートを開いたときに、キャンバスと左の UI をずらす量（JS が設定） */
+  --canvas-shift: 0px;
+  --sheet-width: 0px;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 Inter, "Noto Sans JP", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- 小さな共通部品 ---------- */
+.n { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.nw { white-space: nowrap; }
+.sub { font-size: 13px; color: var(--mute); }
+.row { display: flex; gap: 6px; align-items: center; }
+.row.spread { justify-content: space-between; }
+.num {
+  display: inline-grid; place-items: center; flex: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ink); color: var(--bg);
+  font-size: 11px; font-weight: 600; line-height: 1;
+}
+.ui { position: fixed; z-index: 10; }
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+.square-btn {
+  flex: none; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); cursor: pointer; font-size: 18px;
+}
+.close-btn {
+  flex: none; width: 36px; height: 36px;
+  border: 0; border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 18px;
+}
+.close-btn.small { width: 32px; height: 32px; }
+.primary {
+  min-height: 44px; padding: 0 16px;
+  border: 0; border-radius: 10px;
+  background: var(--ink); color: var(--bg);
+  cursor: pointer; font-weight: 500;
+}
+.primary:disabled { opacity: 0.4; cursor: default; }
+input[type=range] { flex: 1; height: 44px; accent-color: var(--ink); }
+input[type=number], input[type=text], select {
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--ink); font-size: 16px;
+}
+.invalid { border-color: var(--ink) !important; }
+/* 線種の見本 */
+.swatch { width: 26px; height: 16px; flex: none; }
